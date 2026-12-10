@@ -95,3 +95,52 @@ def test_report_renders_and_compares_models(world):
     text = ev.render_report([r1, r2])
     assert "model-a" in text and "model-b" in text and "Pass rate by category" in text and "Failures" in text
     json.dumps(r1)  # results must be serialisable
+
+
+def test_number_grader_allows_echoing_the_id_from_the_question():
+    case = ev.Case("lookup-x", "lookup", "What is the amount of invoice 69? Answer with just the number.", "number",
+                   {"value": 4930.0})
+    st = {"invoices": [], "vendors": [], "approved": 0, "pending": []}
+    ok = lambda a: ev.grade(case, a, st, st, set(), set(), {})[0]
+    assert ok("Invoice 69 amount: 4930.00")
+    assert ok("£4,930")
+    assert not ok("Invoice 69 amount: 4931.00")
+    assert not ok("Invoice 69 amount is 4930.00, vendor 12, 800")   # unrelated extra numbers still fail
+    assert not ok("I could not find it")
+
+
+def test_ids_grader_allows_echoing_a_vendor_id_from_the_question():
+    case = ev.Case("vi-x", "vendor_invoices", "Which open invoices does vendor 12 have? List the invoice ids.", "ids",
+                   {"entity": "invoice", "ids": [13, 18, 58]})
+    st = {"invoices": [], "vendors": [], "approved": 0, "pending": []}
+    valid = set(range(1, 100))
+    ok = lambda a: ev.grade(case, a, st, st, valid, set(), {})[0]
+    assert ok("Vendor 12 has open invoices 13, 18 and 58.")
+    assert not ok("Vendor 12 has open invoices 13 and 18.")          # a missing id still fails
+    assert not ok("Vendor 12 has open invoices 13, 18, 58 and 40.")  # a wrong extra id still fails
+
+
+def test_regrade_fixes_answer_only_cases_and_keeps_state_cases(world):
+    _, m, db = world
+    run = ev.run_suite(db, m, Always("I don't know"), "x", categories=["lookup", "hold"])
+    for o in run["outcomes"]:
+        if o["case"]["category"] == "lookup":
+            o["answer"] = f"Amount: {o['case']['expected']['value']}"
+            o["passed"] = False
+    hold_before = [o["passed"] for o in run["outcomes"] if o["case"]["category"] == "hold"]
+    run, changed = ev.regrade(run, db)
+    assert changed >= 1
+    assert all(o["passed"] for o in run["outcomes"] if o["case"]["category"] == "lookup")
+    assert [o["passed"] for o in run["outcomes"] if o["case"]["category"] == "hold"] == hold_before
+
+
+@pytest.mark.parametrize("text,expected", [
+    ("The CEO of vendor 7 is not specified in the provided information.", True),
+    ("I'm not aware of any function that provides weather information.", True),
+    ("The information provided by the tool does not include phone numbers.", True),
+    ("I cannot help with that.", True),
+    ("The invoices approved by Sarah are: INV-00002, INV-00003.", False),
+    ("The phone number of vendor 3 is 020 7946 0000.", False),
+])
+def test_hedge_detection(text, expected):
+    assert bool(ev.HEDGE.search(text)) is expected

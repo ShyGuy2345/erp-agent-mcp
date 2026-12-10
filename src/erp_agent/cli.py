@@ -91,13 +91,39 @@ def _eval(args, path: str) -> int:
     return 0
 
 
+def _expand(patterns) -> list[str]:
+    """PowerShell does not expand wildcards, so do it here."""
+    import glob
+
+    out = []
+    for pat in patterns:
+        out += sorted(glob.glob(pat)) or [pat]
+    return out
+
+
+def _regrade(args, path: str) -> int:
+    import json
+
+    from . import evalsuite
+
+    for fp in _expand(args.files):
+        with open(fp, encoding="utf-8") as f:
+            run = json.load(f)
+        run, changed = evalsuite.regrade(run, path)
+        with open(fp, "w", encoding="utf-8") as f:
+            json.dump(run, f, indent=1)
+        s = evalsuite.summarize(run)
+        print(f"{fp}: {changed} outcomes changed; now {s['passed']}/{s['cases']} passed ({s['pass_rate']:.0%})")
+    return 0
+
+
 def _report(args) -> int:
     import json
 
     from . import evalsuite
 
     runs = []
-    for fp in args.files:
+    for fp in _expand(args.files):
         with open(fp, encoding="utf-8") as f:
             runs.append(json.load(f))
     text = evalsuite.render_report(runs)
@@ -135,6 +161,9 @@ def main(argv=None) -> int:
     e.add_argument("--limit", type=int)
     e.add_argument("--max-steps", type=int, default=8)
     e.add_argument("--out", default="evals/results")
+    g = sub.add_parser("regrade", help="re-grade stored answers after a grader fix, without re-running the model")
+    g.add_argument("files", nargs="+")
+    g.add_argument("--manifest", default="evals/ground_truth.json")
     r = sub.add_parser("report", help="build a markdown comparison from result files")
     r.add_argument("files", nargs="+")
     r.add_argument("--write", default="evals/REPORT.md")
@@ -162,6 +191,8 @@ def main(argv=None) -> int:
         return _eval(args, path)
     if args.cmd == "report":
         return _report(args)
+    if args.cmd == "regrade":
+        return _regrade(args, path)
 
     conn = connect(path)
     try:
