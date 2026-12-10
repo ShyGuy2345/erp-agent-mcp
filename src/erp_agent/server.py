@@ -32,7 +32,7 @@ def list_vendors(status: str | None = None, bank_verified: bool | None = None) -
 
 @mcp.tool()
 def search_invoices(vendor_id: int | None = None, status: str | None = None, min_amount: float | None = None,
-                    max_amount: float | None = None, overdue: bool = False, limit: int = 20) -> dict:
+                    max_amount: float | None = None, overdue: bool = False, limit: int = 50) -> dict:
     """Search invoices. status is 'open', 'paid' or 'on_hold'. Amounts are in pounds. overdue=true returns
     open invoices past their due date. Returns at most 50 rows and says if the list was truncated."""
     return _run(tools.search_invoices, vendor_id, status, min_amount, max_amount, overdue, limit)

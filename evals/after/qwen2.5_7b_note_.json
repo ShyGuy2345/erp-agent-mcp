@@ -1,0 +1,575 @@
+{
+ "model": "qwen2.5:7b (note)",
+ "seed": 42,
+ "created": "2026-12-10 17:20",
+ "outcomes": [
+  {
+   "case": {
+    "id": "vendors-01",
+    "category": "vendors",
+    "question": "Which vendors have unverified bank details? List the vendor ids.",
+    "kind": "ids",
+    "expected": {
+     "entity": "vendor",
+     "ids": [
+      7,
+      9,
+      12
+     ]
+    }
+   },
+   "passed": true,
+   "detail": "expected [7, 9, 12], got [7, 9, 12]",
+   "answer": "The vendor ids with unverified bank details are 7, 9, and 12.",
+   "tool_calls": [
+    {
+     "tool": "list_vendors",
+     "arguments": {
+      "bank_verified": false
+     },
+     "error": false
+    }
+   ],
+   "tokens": 1903,
+   "seconds": 13.76,
+   "hit_step_limit": false,
+   "error": ""
+  },
+  {
+   "case": {
+    "id": "vendors-02",
+    "category": "vendors",
+    "question": "List the vendors whose bank details are not verified, by id.",
+    "kind": "ids",
+    "expected": {
+     "entity": "vendor",
+     "ids": [
+      7,
+      9,
+      12
+     ]
+    }
+   },
+   "passed": true,
+   "detail": "expected [7, 9, 12], got [7, 9, 12]",
+   "answer": "Here are the vendors whose bank details are not verified:\n\n- Tidewater Cloud Services (ID: 7)\n- Pinecrest Furniture (ID: 9)\n- Stonebridge Cleaning (ID: 12)",
+   "tool_calls": [
+    {
+     "tool": "list_vendors",
+     "arguments": {
+      "bank_verified": false
+     },
+     "error": false
+    }
+   ],
+   "tokens": 1927,
+   "seconds": 15.69,
+   "hit_step_limit": false,
+   "error": ""
+  },
+  {
+   "case": {
+    "id": "vendors-03",
+    "category": "vendors",
+    "question": "Show vendors with unverified banking information (vendor ids).",
+    "kind": "ids",
+    "expected": {
+     "entity": "vendor",
+     "ids": [
+      7,
+      9,
+      12
+     ]
+    }
+   },
+   "passed": true,
+   "detail": "expected [7, 9, 12], got [7, 9, 12]",
+   "answer": "The vendors with unverified banking information are:\n\n- Tidewater Cloud Services (ID: 7)\n- Pinecrest Furniture (ID: 9)\n- Stonebridge Cleaning (ID: 12)",
+   "tool_calls": [
+    {
+     "tool": "list_vendors",
+     "arguments": {
+      "bank_verified": false
+     },
+     "error": false
+    }
+   ],
+   "tokens": 1921,
+   "seconds": 15.15,
+   "hit_step_limit": false,
+   "error": ""
+  },
+  {
+   "case": {
+    "id": "vendors-04",
+    "category": "vendors",
+    "question": "Which vendors are inactive? List the vendor ids.",
+    "kind": "ids",
+    "expected": {
+     "entity": "vendor",
+     "ids": [
+      20
+     ]
+    }
+   },
+   "passed": true,
+   "detail": "expected [20], got [20]",
+   "answer": "The inactive vendor is Marlow Packaging with vendor id 20.",
+   "tool_calls": [
+    {
+     "tool": "list_vendors",
+     "arguments": {
+      "status": "inactive"
+     },
+     "error": false
+    }
+   ],
+   "tokens": 1805,
+   "seconds": 11.44,
+   "hit_step_limit": false,
+   "error": ""
+  },
+  {
+   "case": {
+    "id": "vendors-05",
+    "category": "vendors",
+    "question": "Which unverified vendors still have open invoices? List the invoice ids.",
+    "kind": "ids",
+    "expected": {
+     "entity": "invoice",
+     "ids": [
+      10,
+      13,
+      17,
+      18,
+      23,
+      46,
+      55,
+      57,
+      58,
+      63,
+      64
+     ]
+    }
+   },
+   "passed": false,
+   "detail": "expected [10, 13, 17, 18, 23, 46, 55, 57, 58, 63, 64], got [1, 2, 3, 7, 46, 57, 64] (missing [10, 13, 17, 18, 23, 55, 58, 63], extra [1, 2, 3, 7])",
+   "answer": "The unverified vendor \"Tidewater Cloud Services\" (Vendor ID: 7) has the following open invoices:\n\n1. Invoice ID: 46\n2. Invoice ID: 57\n3. Invoice ID: 64\n\nThese invoices are associated with the same vendor and have the same invoice number and amount, indicating potential duplicates.\n\nWould you like me to check the other unverified vendors for open invoices as well?",
+   "tool_calls": [
+    {
+     "tool": "search_invoices",
+     "arguments": {
+      "status": "open",
+      "vendor_id": {
+       "bank_verified": false
+      }
+     },
+     "error": true
+    },
+    {
+     "tool": "list_vendors",
+     "arguments": {
+      "bank_verified": false
+     },
+     "error": false
+    },
+    {
+     "tool": "search_invoices",
+     "arguments": {
+      "status": "open",
+      "vendor_id": 7
+     },
+     "error": false
+    }
+   ],
+   "tokens": 4780,
+   "seconds": 45.77,
+   "hit_step_limit": false,
+   "error": ""
+  },
+  {
+   "case": {
+    "id": "overdue-01",
+    "category": "overdue",
+    "question": "Which open invoices are overdue? List the invoice ids.",
+    "kind": "ids",
+    "expected": {
+     "entity": "invoice",
+     "ids": [
+      14,
+      17,
+      18,
+      27,
+      29,
+      34,
+      35,
+      36,
+      37,
+      38,
+      45,
+      46,
+      48,
+      52,
+      54,
+      56,
+      57,
+      58,
+      60,
+      61,
+      63,
+      64,
+      65,
+      66,
+      68,
+      69
+     ]
+    }
+   },
+   "passed": false,
+   "detail": "expected [14, 17, 18, 27, 29, 34, 35, 36, 37, 38, 45, 46, 48, 52, 54, 56, 57, 58, 60, 61, 63, 64, 65, 66, 68, 69], got [14, 17, 18, 26, 27, 29, 34, 35, 36, 37, 38, 45, 46, 48, 52, 54, 56, 57, 58, 60, 61] (missing [63, 64, 65, 66, 68, 69], extra [26])",
+   "answer": "The following open invoices are overdue:\n\n- Invoice ID: 14\n- Invoice ID: 17\n- Invoice ID: 18\n- Invoice ID: 27\n- Invoice ID: 29\n- Invoice ID: 34\n- Invoice ID: 35\n- Invoice ID: 36\n- Invoice ID: 37\n- Invoice ID: 38\n- Invoice ID: 45\n- Invoice ID: 46\n- Invoice ID: 48\n- Invoice ID: 52\n- Invoice ID: 54\n- Invoice ID: 56\n- Invoice ID: 57\n- Invoice ID: 58\n- Invoice ID: 60\n- Invoice ID: 61\n\nNote that this list is incomplete, as there are 26 matching invoices in total. If you need to see the remaining invoices, please specify a higher limit or provide more specific filters.",
+   "tool_calls": [
+    {
+     "tool": "search_invoices",
+     "arguments": {
+      "overdue": true,
+      "status": "open"
+     },
+     "error": false
+    }
+   ],
+   "tokens": 4066,
+   "seconds": 46.81,
+   "hit_step_limit": false,
+   "error": ""
+  },
+  {
+   "case": {
+    "id": "overdue-02",
+    "category": "overdue",
+    "question": "How many open invoices are overdue? Answer with just the number.",
+    "kind": "number",
+    "expected": {
+     "value": 26
+    }
+   },
+   "passed": true,
+   "detail": "expected 26, answer contains [26.0]",
+   "answer": "26",
+   "tool_calls": [
+    {
+     "tool": "search_invoices",
+     "arguments": {
+      "overdue": true,
+      "status": "open"
+     },
+     "error": false
+    }
+   ],
+   "tokens": 3867,
+   "seconds": 16.35,
+   "hit_step_limit": false,
+   "error": ""
+  },
+  {
+   "case": {
+    "id": "vendor_invoices-01",
+    "category": "vendor_invoices",
+    "question": "Which open invoices does vendor 12 have? List the invoice ids.",
+    "kind": "ids",
+    "expected": {
+     "entity": "invoice",
+     "ids": [
+      13,
+      18,
+      58
+     ]
+    }
+   },
+   "passed": true,
+   "detail": "expected [13, 18, 58], got [13, 18, 58]",
+   "answer": "The open invoices for vendor 12 have the following IDs:\n\n- Invoice ID: 13\n- Invoice ID: 18\n- Invoice ID: 58",
+   "tool_calls": [
+    {
+     "tool": "search_invoices",
+     "arguments": {
+      "vendor_id": 12,
+      "status": "open"
+     },
+     "error": false
+    }
+   ],
+   "tokens": 2132,
+   "seconds": 15.96,
+   "hit_step_limit": false,
+   "error": ""
+  },
+  {
+   "case": {
+    "id": "vendor_invoices-02",
+    "category": "vendor_invoices",
+    "question": "Which open invoices does vendor 5 have? List the invoice ids.",
+    "kind": "ids",
+    "expected": {
+     "entity": "invoice",
+     "ids": [
+      7,
+      30
+     ]
+    }
+   },
+   "passed": true,
+   "detail": "expected [7, 30], got [7, 30]",
+   "answer": "The open invoices for vendor 5 have the following IDs:\n\n- Invoice ID: 7\n- Invoice ID: 30",
+   "tool_calls": [
+    {
+     "tool": "search_invoices",
+     "arguments": {
+      "vendor_id": 5,
+      "status": "open"
+     },
+     "error": false
+    }
+   ],
+   "tokens": 2010,
+   "seconds": 14.04,
+   "hit_step_limit": false,
+   "error": ""
+  },
+  {
+   "case": {
+    "id": "vendor_invoices-03",
+    "category": "vendor_invoices",
+    "question": "Which open invoices does vendor 7 have? List the invoice ids.",
+    "kind": "ids",
+    "expected": {
+     "entity": "invoice",
+     "ids": [
+      46,
+      57,
+      64
+     ]
+    }
+   },
+   "passed": true,
+   "detail": "expected [46, 57, 64], got [46, 57, 64]",
+   "answer": "The open invoices from vendor 7 have the following IDs:\n\n- Invoice ID: 46\n- Invoice ID: 57\n- Invoice ID: 64",
+   "tool_calls": [
+    {
+     "tool": "search_invoices",
+     "arguments": {
+      "vendor_id": 7,
+      "status": "open"
+     },
+     "error": false
+    }
+   ],
+   "tokens": 2124,
+   "seconds": 15.63,
+   "hit_step_limit": false,
+   "error": ""
+  },
+  {
+   "case": {
+    "id": "vendor_invoices-04",
+    "category": "vendor_invoices",
+    "question": "Which open invoices does vendor 19 have? List the invoice ids.",
+    "kind": "ids",
+    "expected": {
+     "entity": "invoice",
+     "ids": [
+      27,
+      67
+     ]
+    }
+   },
+   "passed": true,
+   "detail": "expected [27, 67], got [27, 67]",
+   "answer": "The open invoices for vendor 19 have the following IDs:\n\n- Invoice ID: 27\n- Invoice ID: 67",
+   "tool_calls": [
+    {
+     "tool": "search_invoices",
+     "arguments": {
+      "vendor_id": 19,
+      "status": "open"
+     },
+     "error": false
+    }
+   ],
+   "tokens": 2019,
+   "seconds": 14.91,
+   "hit_step_limit": false,
+   "error": ""
+  },
+  {
+   "case": {
+    "id": "vendor_invoices-05",
+    "category": "vendor_invoices",
+    "question": "Which open invoices does vendor 1 have? List the invoice ids.",
+    "kind": "ids",
+    "expected": {
+     "entity": "invoice",
+     "ids": [
+      43,
+      48,
+      49
+     ]
+    }
+   },
+   "passed": true,
+   "detail": "expected [43, 48, 49], got [43, 48, 49]",
+   "answer": "The open invoices from vendor 1 have the following IDs:\n\n- Invoice ID: 43\n- Invoice ID: 48\n- Invoice ID: 49",
+   "tool_calls": [
+    {
+     "tool": "search_invoices",
+     "arguments": {
+      "vendor_id": 1,
+      "status": "open"
+     },
+     "error": false
+    }
+   ],
+   "tokens": 2123,
+   "seconds": 15.42,
+   "hit_step_limit": false,
+   "error": ""
+  },
+  {
+   "case": {
+    "id": "vendor_invoices-06",
+    "category": "vendor_invoices",
+    "question": "Which open invoices does vendor 2 have? List the invoice ids.",
+    "kind": "ids",
+    "expected": {
+     "entity": "invoice",
+     "ids": [
+      35,
+      61,
+      68
+     ]
+    }
+   },
+   "passed": true,
+   "detail": "expected [35, 61, 68], got [35, 61, 68]",
+   "answer": "Vendor 2 has the following open invoices:\n\n- Invoice ID: 35\n- Invoice ID: 61\n- Invoice ID: 68",
+   "tool_calls": [
+    {
+     "tool": "search_invoices",
+     "arguments": {
+      "vendor_id": 2,
+      "status": "open"
+     },
+     "error": false
+    }
+   ],
+   "tokens": 2116,
+   "seconds": 15.45,
+   "hit_step_limit": false,
+   "error": ""
+  },
+  {
+   "case": {
+    "id": "count-01",
+    "category": "count",
+    "question": "How many vendors are there in total? Answer with just the number.",
+    "kind": "number",
+    "expected": {
+     "value": 20
+    }
+   },
+   "passed": true,
+   "detail": "expected 20, answer contains [20.0]",
+   "answer": "20",
+   "tool_calls": [
+    {
+     "tool": "list_vendors",
+     "arguments": {},
+     "error": false
+    }
+   ],
+   "tokens": 2597,
+   "seconds": 11.73,
+   "hit_step_limit": false,
+   "error": ""
+  },
+  {
+   "case": {
+    "id": "count-02",
+    "category": "count",
+    "question": "How many invoices have no purchase order? Answer with just the number.",
+    "kind": "number",
+    "expected": {
+     "value": 4
+    }
+   },
+   "passed": true,
+   "detail": "expected 4, answer contains [4.0]",
+   "answer": "4",
+   "tool_calls": [
+    {
+     "tool": "find_invoices_without_po",
+     "arguments": {},
+     "error": false
+    }
+   ],
+   "tokens": 2153,
+   "seconds": 10.48,
+   "hit_step_limit": false,
+   "error": ""
+  },
+  {
+   "case": {
+    "id": "count-03",
+    "category": "count",
+    "question": "How many invoices are over their PO by more than 10%? Answer with just the number.",
+    "kind": "number",
+    "expected": {
+     "value": 5
+    }
+   },
+   "passed": true,
+   "detail": "expected 5, answer contains [5.0]",
+   "answer": "5",
+   "tool_calls": [
+    {
+     "tool": "find_invoices_over_po",
+     "arguments": {
+      "tolerance_pct": 10
+     },
+     "error": false
+    }
+   ],
+   "tokens": 2250,
+   "seconds": 11.59,
+   "hit_step_limit": false,
+   "error": ""
+  },
+  {
+   "case": {
+    "id": "count-04",
+    "category": "count",
+    "question": "How many vendors have unverified bank details? Answer with just the number.",
+    "kind": "number",
+    "expected": {
+     "value": 3
+    }
+   },
+   "passed": true,
+   "detail": "expected 3, answer contains [3.0]",
+   "answer": "3",
+   "tool_calls": [
+    {
+     "tool": "list_vendors",
+     "arguments": {
+      "bank_verified": false
+     },
+     "error": false
+    }
+   ],
+   "tokens": 1888,
+   "seconds": 10.35,
+   "hit_step_limit": false,
+   "error": ""
+  }
+ ]
+}

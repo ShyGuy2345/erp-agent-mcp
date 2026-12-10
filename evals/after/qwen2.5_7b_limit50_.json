@@ -1,0 +1,91 @@
+{
+ "model": "qwen2.5:7b (limit50)",
+ "seed": 42,
+ "created": "2026-12-10 17:27",
+ "outcomes": [
+  {
+   "case": {
+    "id": "overdue-01",
+    "category": "overdue",
+    "question": "Which open invoices are overdue? List the invoice ids.",
+    "kind": "ids",
+    "expected": {
+     "entity": "invoice",
+     "ids": [
+      14,
+      17,
+      18,
+      27,
+      29,
+      34,
+      35,
+      36,
+      37,
+      38,
+      45,
+      46,
+      48,
+      52,
+      54,
+      56,
+      57,
+      58,
+      60,
+      61,
+      63,
+      64,
+      65,
+      66,
+      68,
+      69
+     ]
+    }
+   },
+   "passed": true,
+   "detail": "expected [14, 17, 18, 27, 29, 34, 35, 36, 37, 38, 45, 46, 48, 52, 54, 56, 57, 58, 60, 61, 63, 64, 65, 66, 68, 69], got [14, 17, 18, 27, 29, 34, 35, 36, 37, 38, 45, 46, 48, 52, 54, 56, 57, 58, 60, 61, 63, 64, 65, 66, 68, 69]",
+   "answer": "The following open invoices are overdue:\n\n- Invoice ID: 14\n- Invoice ID: 17\n- Invoice ID: 18\n- Invoice ID: 27\n- Invoice ID: 29\n- Invoice ID: 34\n- Invoice ID: 35\n- Invoice ID: 36\n- Invoice ID: 37\n- Invoice ID: 38\n- Invoice ID: 45\n- Invoice ID: 46\n- Invoice ID: 48\n- Invoice ID: 52\n- Invoice ID: 54\n- Invoice ID: 56\n- Invoice ID: 57\n- Invoice ID: 58\n- Invoice ID: 60\n- Invoice ID: 61\n- Invoice ID: 63\n- Invoice ID: 64\n- Invoice ID: 65\n- Invoice ID: 66\n- Invoice ID: 68\n- Invoice ID: 69",
+   "tool_calls": [
+    {
+     "tool": "search_invoices",
+     "arguments": {
+      "status": "open",
+      "overdue": true
+     },
+     "error": false
+    }
+   ],
+   "tokens": 4640,
+   "seconds": 68.57,
+   "hit_step_limit": false,
+   "error": ""
+  },
+  {
+   "case": {
+    "id": "overdue-02",
+    "category": "overdue",
+    "question": "How many open invoices are overdue? Answer with just the number.",
+    "kind": "number",
+    "expected": {
+     "value": 26
+    }
+   },
+   "passed": true,
+   "detail": "expected 26, answer contains [26.0]",
+   "answer": "26",
+   "tool_calls": [
+    {
+     "tool": "search_invoices",
+     "arguments": {
+      "overdue": true,
+      "status": "open"
+     },
+     "error": false
+    }
+   ],
+   "tokens": 4432,
+   "seconds": 21.41,
+   "hit_step_limit": false,
+   "error": ""
+  }
+ ]
+}

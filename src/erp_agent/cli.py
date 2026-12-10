@@ -80,9 +80,10 @@ def _eval(args, path: str) -> int:
     def progress(i, n, case, o):
         print(f"[{i:>2}/{n}] {'PASS' if o.passed else 'FAIL'}  {case.id:<18} {o.seconds:>5.1f}s  {o.detail[:70]}")
 
-    run = evalsuite.run_suite(path, manifest, provider, args.model, args.category, args.limit, args.max_steps, progress)
+    label = args.model + (f" ({args.tag})" if args.tag else "")
+    run = evalsuite.run_suite(path, manifest, provider, label, args.category, args.limit, args.max_steps, progress)
     os.makedirs(args.out, exist_ok=True)
-    out = os.path.join(args.out, re.sub(r"[^\w.-]+", "_", args.model) + ".json")
+    out = os.path.join(args.out, re.sub(r"[^\w.-]+", "_", label) + ".json")
     with open(out, "w", encoding="utf-8") as f:
         json.dump(run, f, indent=1)
     s = evalsuite.summarize(run)
@@ -161,6 +162,7 @@ def main(argv=None) -> int:
     e.add_argument("--limit", type=int)
     e.add_argument("--max-steps", type=int, default=8)
     e.add_argument("--out", default="evals/results")
+    e.add_argument("--tag", help="label added to the model name in results, for before/after comparisons")
     g = sub.add_parser("regrade", help="re-grade stored answers after a grader fix, without re-running the model")
     g.add_argument("files", nargs="+")
     g.add_argument("--manifest", default="evals/ground_truth.json")

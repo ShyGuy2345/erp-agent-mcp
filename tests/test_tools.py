@@ -55,3 +55,15 @@ def test_missing_records_return_errors_not_exceptions(world):
     conn, _, _ = world
     assert "error" in tools.get_invoice(conn, 99999)
     assert "error" in tools.get_purchase_order(conn, 99999)
+
+
+def test_truncated_search_carries_an_explicit_incomplete_note(world):
+    conn, _, _ = world
+    res = tools.search_invoices(conn, limit=5)
+    assert res["truncated"] and "INCOMPLETE" in res["note"] and str(res["total_matching"]) in res["note"]
+
+
+def test_complete_search_has_no_note(world):
+    conn, _, _ = world
+    res = tools.search_invoices(conn, vendor_id=1, limit=50)
+    assert not res["truncated"] and "note" not in res

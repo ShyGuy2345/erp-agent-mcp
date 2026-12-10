@@ -56,7 +56,7 @@ def list_vendors(conn, status: str | None = None, bank_verified: bool | None = N
 
 def search_invoices(conn, vendor_id: int | None = None, status: str | None = None,
                     min_amount: float | None = None, max_amount: float | None = None,
-                    overdue: bool = False, limit: int = 20, actor: str = "agent") -> dict:
+                    overdue: bool = False, limit: int = 50, actor: str = "agent") -> dict:
     where, params = ["1=1"], []
     if vendor_id is not None:
         where.append("vendor_id = ?"); params.append(vendor_id)
@@ -75,7 +75,11 @@ def search_invoices(conn, vendor_id: int | None = None, status: str | None = Non
     _log(conn, actor, "search_invoices", {"vendor_id": vendor_id, "status": status, "min_amount": min_amount,
                                           "max_amount": max_amount, "overdue": overdue, "limit": limit},
          f"{len(out)} of {total} invoices")
-    return {"total_matching": total, "returned": len(out), "truncated": total > len(out), "invoices": out}
+    result = {"total_matching": total, "returned": len(out), "truncated": total > len(out), "invoices": out}
+    if result["truncated"]:
+        result["note"] = (f"INCOMPLETE: showing {len(out)} of {total} matching invoices. Call again with a higher limit "
+                          f"(maximum {MAX_ROWS}) or narrower filters to see the rest before answering.")
+    return result
 
 
 def get_invoice(conn, invoice_id: int, actor: str = "agent") -> dict:
