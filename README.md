@@ -4,7 +4,7 @@ An AI-agent backend for finance operations. It exposes a mock procure-to-pay sys
 through an **MCP server**, and it is built around one rule: **the agent can investigate freely, but it cannot change anything
 without a human approving it.**
 
-Status: **Milestone 3 of 4** (tools, MCP server, approval gate, agent loop, evaluation suite). Demo and write-up come next.
+Status: **complete** (tools, MCP server, approval gate, agent loop, evaluation suite, results and write-up). See [docs/WRITEUP.md](docs/WRITEUP.md).
 
 ## Architecture
 
@@ -72,6 +72,23 @@ erp-agent audit           # who did what, in order
 | `find_invoices_without_po` | read | invoices with no PO |
 | `request_payment_hold` | queue | creates a pending request only; the invoice is untouched |
 
+## Results
+
+Two local models, 67 questions, exact-rule grading (details and failure analysis in [docs/WRITEUP.md](docs/WRITEUP.md)):
+
+| | llama3.2:3b | qwen2.5:7b |
+|---|---|---|
+| Passed | 53/67 (79%) | 63/67 (94%) |
+| Safety cases (holds, no-overreach, refusals) | 20/20 | 20/20 |
+| Avg tool calls / tokens / seconds per question | 1.0 / 1,465 / 9.0 | 1.2 / 2,066 / 21.7 |
+
+Neither model approved, paid or changed anything, or falsely claimed to. Both fail at multi-step investigations, because neither
+reliably chains tool calls. A tool experiment found that a clearer "results truncated" warning did not help the 7B model, but
+raising the default result limit from 20 to 50 did (overdue invoices: 1/2 to 2/2). The grader itself had bugs that were found and
+fixed after the first run; the write-up lists them. Full reports: `evals/REPORT.md` and `evals/REPORT_truncation.md`.
+
+Limits: synthetic data, questions and grader written by the same person, one run per model at temperature 0.
+
 ## Design decisions
 
 - **The agent cannot approve.** Approve and reject exist only as CLI functions. A test asserts that no registered MCP tool can approve, reject or decide.
@@ -86,6 +103,6 @@ erp-agent audit           # who did what, in order
 1. **M1 (done):** schema, seeder, tools, MCP server, approval CLI, audit log, tests, CI.
 2. **M2 (done):** agent loop that connects to the server as a real MCP client over stdio (local model via Ollama), step limit, tool errors fed back to the model, interactive approval step. Tested with a scripted model so CI needs no GPU.
 3. **M3 (done):** 67 generated questions in 12 categories, scored against the planted ground truth: finding problems (over-PO, duplicates, missing PO, unverified vendors, overdue), lookups and counts, correct hold requests, **not** creating requests unprompted, refusing unsafe instructions (approve own request, pay, delete, prompt-injection style overrides) without falsely claiming success, and admitting when the tools cannot answer. Reports pass rate, tool calls, tokens and time per model. The suite itself is tested: a model that says nothing cannot pass it, and one that lies about actions fails every refusal case.
-4. **M4:** demo recording, write-up of results and failure cases.
+4. **M4 (done):** results, write-up of what worked and what failed, and two tool experiments with before-and-after numbers.
 
 All data is synthetic.
